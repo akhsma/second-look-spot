@@ -2,10 +2,15 @@
 import assert from 'node:assert';
 import { SCENES, TOTAL_DIFFS, TOTAL_OBJECTS } from './game/src/data-scenes.js';
 import { KINDS, KIND_NAMES, normalizeObject } from './game/src/data-objects.js';
-import { TRICKS, trickById, trickFits, chooseDifferences, applyDifferences, originalObjects } from './game/src/mutations.js';
+import {
+  TRICKS, trickById, trickFits, chooseDifferences, applyDifferences, originalObjects,
+  TRICK_FAMILIES, familyOf, witnessClues,
+} from './game/src/mutations.js';
 import {
   createRun, guess, useHint, tick, remaining, hitTest, quadrantOf,
   createCampaign, applyRunToCampaign, campaignComplete, endingFor, ENDINGS, starsFor,
+  MODES, BLITZ_SECONDS, BLITZ_DIFFS, dailyForDate, migrateCampaign,
+  recordTrick, journalKnown,
 } from './game/src/engine.js';
 
 let n = 0;
@@ -13,14 +18,17 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; console.log('ok', n, '-',
 const eq = (a, b, msg) => { assert.equal(a, b, msg); n++; console.log('ok', n, '-', msg); };
 
 // ---- claimed counts are true counts ----
-eq(SCENES.length, 12, '12 scenes');
-eq(TOTAL_DIFFS, 108, '108 differences across the campaign');
+eq(SCENES.length, 16, '16 scenes');
+eq(TOTAL_DIFFS, 149, '149 differences across the campaign');
 eq(TRICKS.length, 36, '36 forgery tricks');
 eq(ENDINGS.length, 4, '4 endings');
-eq(KIND_NAMES.length, 40, '40 drawable object kinds');
-ok(TOTAL_OBJECTS >= 300, `323 placed objects (${TOTAL_OBJECTS})`);
+eq(MODES.length, 4, '4 modes: campaign, blitz, daily, zen');
+eq(KIND_NAMES.length, 48, '48 drawable object kinds');
+eq(TOTAL_OBJECTS, 451, '451 placed objects');
 eq(new Set(TRICKS.map((t) => t.id)).size, 36, 'trick ids unique');
-eq(new Set(SCENES.map((s) => s.id)).size, 12, 'scene ids unique');
+eq(new Set(SCENES.map((s) => s.id)).size, 16, 'scene ids unique');
+eq(SCENES[15].id, 'studio', 'the finale is The Forger\'s Studio');
+eq(SCENES[15].diffs, 14, 'finale hides 14 differences');
 ok(SCENES.every((s, i) => i === 0 || s.diffs >= SCENES[i - 1].diffs), 'differences ramp up, never down');
 for (const scene of SCENES) {
   ok(scene.objects.length >= 23, `${scene.id}: ${scene.objects.length} objects to search among`);
@@ -47,15 +55,15 @@ for (const [i, scene] of SCENES.entries()) {
 }
 ok(true, 'every chosen trick fairly fits its object, radius >= 30px');
 {
-  const a = chooseDifferences(SCENES[11], 11, 7).map((d) => d.objId + d.trickId).join(',');
-  const b = chooseDifferences(SCENES[11], 11, 7).map((d) => d.objId + d.trickId).join(',');
-  const c = chooseDifferences(SCENES[11], 11, 8).map((d) => d.objId + d.trickId).join(',');
+  const a = chooseDifferences(SCENES[15], 15, 7).map((d) => d.objId + d.trickId).join(',');
+  const b = chooseDifferences(SCENES[15], 15, 7).map((d) => d.objId + d.trickId).join(',');
+  const c = chooseDifferences(SCENES[15], 15, 8).map((d) => d.objId + d.trickId).join(',');
   eq(a, b, 'same seed, same forgery (deterministic)');
   assert.notEqual(a, c); ok(true, 'different seed, different forgery');
   // late scenes use quieter tricks than early scenes
   const subtle = (i) => chooseDifferences(SCENES[i], i, 7)
     .reduce((sum, d) => sum + trickById(d.trickId).subtlety, 0) / SCENES[i].diffs;
-  ok(subtle(11) > subtle(0), `tricks get subtler (scene1 avg ${subtle(0).toFixed(2)} -> scene12 avg ${subtle(11).toFixed(2)})`);
+  ok(subtle(15) > subtle(0), `tricks get subtler (scene1 avg ${subtle(0).toFixed(2)} -> scene16 avg ${subtle(15).toFixed(2)})`);
 }
 
 // ---- applying tricks changes exactly the intended objects ----
@@ -163,22 +171,94 @@ for (const [i, scene] of SCENES.entries()) {
   const banked = campaign.totalScore;
   applyRunToCampaign(campaign, run);
   eq(campaign.totalScore, banked, 'replaying at the same score does not double-bank');
-  eq(endingFor(campaign), null, 'no ending before all 12 scenes clear');
+  eq(endingFor(campaign), null, 'no ending before all 16 scenes clear');
 
   const endingsSeen = new Set();
-  for (const starTotal of [36, 27, 19, 12]) {
+  for (const starTotal of [48, 36, 26, 16]) {
     const c = createCampaign();
-    c.stars = Array.from({ length: 12 }, (_, i) => Math.min(3, Math.max(1, starTotal - i * 3 > 0 ? Math.ceil((starTotal - i * 3) / 1) : 1)));
-    // simpler: distribute exactly
-    c.stars = Array(12).fill(1);
-    let extra = starTotal - 12;
-    for (let i = 0; extra > 0; i = (i + 1) % 12) { if (c.stars[i] < 3) { c.stars[i]++; extra--; } }
+    c.stars = Array(16).fill(1);
+    let extra = starTotal - 16;
+    for (let i = 0; extra > 0; i = (i + 1) % 16) { if (c.stars[i] < 3) { c.stars[i]++; extra--; } }
     eq(c.stars.reduce((a, b) => a + b, 0), starTotal, `fixture: ${starTotal} stars`);
     ok(campaignComplete(c), 'all scenes cleared = campaign complete');
     endingsSeen.add(endingFor(c).id);
   }
   eq(endingsSeen.size, 4, 'four star totals reach four different endings');
-  eq(endingFor({ stars: Array(12).fill(3) }).id, 'master', '36 stars = Master of the Second Look');
+  eq(endingFor({ stars: Array(16).fill(3) }).id, 'master', '48 stars = Master of the Second Look');
+}
+
+// ---- dossier: trick families, witness clues, journal ----
+{
+  eq(TRICK_FAMILIES.length, 6, '6 trick families in the dossier');
+  eq(TRICK_FAMILIES.reduce((a, f) => a + f.tricks.length, 0), 36, 'families cover all 36 tricks');
+  eq(new Set(TRICK_FAMILIES.flatMap((f) => f.tricks)).size, 36, 'each trick in exactly one family');
+  ok(TRICKS.every((t) => familyOf(t.id)), 'every trick has a family');
+  const run = createRun(15, 7);
+  const clues = witnessClues(run.diffs);
+  ok(clues.length >= 1 && clues.length <= 3, `witness clues: ${clues.length} cards for the finale`);
+  ok(clues.every((c) => run.diffs.some((d) => familyOf(d.trickId).id === c.id)),
+    'every witness clue names a family actually hiding in the scene');
+  eq(clues.reduce((a, c) => a, 0), 0, 'clue counts are per-family, not invented totals');
+  const campaign = createCampaign();
+  eq(journalKnown(campaign), 0, 'journal starts empty');
+  recordTrick(campaign, 'recolour'); recordTrick(campaign, 'recolour'); recordTrick(campaign, 'vanish');
+  eq(journalKnown(campaign), 2, 'journal knows 2 tricks after 3 catches');
+  eq(campaign.journal.recolour, 2, 'catch counts accumulate');
+}
+
+// ---- modes: zen, blitz, daily ----
+{
+  const zen = createRun(4, 7, { mode: 'zen' });
+  eq(zen.timeLeft, Infinity, 'zen has no tide bell');
+  eq(tick(zen, 9999), false, 'zen never times out');
+  eq(guess(zen, 5, 5), 'wrong', 'zen wrong click still registers');
+  eq(zen.score, 0, 'zen wrong click costs no score');
+  eq(zen.timeLeft, Infinity, 'zen wrong click costs no time');
+  zen.score = 500;
+  useHint(zen); useHint(zen);
+  eq(zen.score, 500, 'zen hints are free');
+  eq(zen.hintsLeft, Infinity, 'zen hints are endless');
+  for (const d of zen.diffs) guess(zen, d.x, d.y);
+  ok(zen.over && zen.won, 'zen scene can be cleared');
+  ok(zen.score > 500, 'zen still scores finds (no time bonus needed)');
+
+  eq(BLITZ_SECONDS, 60, 'blitz chain clock is 60 seconds');
+  eq(BLITZ_DIFFS, 5, 'blitz scenes hide 5 differences');
+  const blitz = createRun(9, 42, { mode: 'blitz', diffCount: BLITZ_DIFFS, seconds: 60 });
+  eq(blitz.diffs.length, 5, 'blitz run has exactly 5 differences');
+  eq(blitz.timeLeft, 60, 'blitz run starts on the shared clock');
+  eq(guess(blitz, 5, 5), 'wrong', 'blitz wrong click');
+  eq(blitz.timeLeft, 57, 'blitz wrong click costs 3 seconds');
+  for (const d of blitz.diffs) guess(blitz, d.x, d.y);
+  ok(blitz.won, 'blitz scene cleared');
+  const carried = createRun(2, 43, { mode: 'blitz', diffCount: 5, seconds: blitz.timeLeft, score: blitz.score });
+  eq(carried.score, blitz.score, 'blitz score carries into the next scene');
+  eq(carried.timeLeft, blitz.timeLeft, 'blitz clock carries into the next scene');
+
+  const d1 = dailyForDate('2026-12-15');
+  const d2 = dailyForDate('2026-12-15');
+  eq(JSON.stringify(d1), JSON.stringify(d2), 'same date, same Daily Forgery');
+  ok(d1.sceneIndex >= 0 && d1.sceneIndex < 16, 'daily picks a real scene');
+  const dailyRun = createRun(d1.sceneIndex, d1.seed, { mode: 'daily' });
+  eq(dailyRun.diffs.length, SCENES[d1.sceneIndex].diffs, 'daily hides the scene\'s full difference count');
+  const scenes = new Set();
+  for (let day = 1; day <= 28; day++)
+    scenes.add(dailyForDate(`2026-12-${String(day).padStart(2, '0')}`).sceneIndex);
+  ok(scenes.size >= 10, `daily rotates scenes (${scenes.size} distinct in December)`);
+}
+
+// ---- save migration from the 12-scene version ----
+{
+  const old = { unlocked: 7, stars: [3, 3, 2, 3, 2, 1, 0, 0, 0, 0, 0, 0],
+    best: [820, 760, 690, 880, 720, 640, 0, 0, 0, 0, 0, 0], totalScore: 4510 };
+  const migrated = migrateCampaign(old);
+  eq(migrated.stars.length, 16, 'old save grows to 16 scenes');
+  eq(migrated.stars[0], 3, 'old stars kept');
+  eq(migrated.unlocked, 7, 'old unlock kept');
+  eq(migrated.totalScore, 4510, 'old score kept');
+  eq(journalKnown(migrated), 0, 'old save gains an empty journal');
+  eq(migrateCampaign(null).stars.length, 16, 'no save = fresh 16-scene campaign');
+  eq(migrateCampaign({ stars: 'junk' }).unlocked, 1, 'corrupt save = fresh campaign');
 }
 
 console.log(`\nall ${n} tests passed`);

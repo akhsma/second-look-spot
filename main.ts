@@ -1,7 +1,9 @@
-// SECOND LOOK — the forger redraws the harbour every night: every scene you
-// clear, one object you trusted moves, vanishes or changes colour in the next.
-// 12 scenes, 108 differences, 36 forgery tricks, 4 endings — find them all
-// before the tide bell. The game is this directory's game/ folder, plain
+// SECOND LOOK — the forger redraws the harbour every night and signs the
+// last canvas: every scene you clear, one object you trusted moves, vanishes
+// or changes colour in the next. 16 scenes, 149 differences, 36 forgery
+// tricks, 4 modes (campaign, 60-second Blitz chain, date-seeded Daily
+// Forgery, untimed Zen), 4 endings, and a dossier journal of every trick
+// caught — find them all before the tide bell. The game is this directory's game/ folder, plain
 // static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request). This program copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json,
