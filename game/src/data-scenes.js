@@ -1,8 +1,8 @@
-// SECOND LOOK — the 12 scenes the forger redraws, night by night.
+// SECOND LOOK — the 16 scenes the forger redraws, night by night.
 // Each scene is data: a backdrop theme, a palette, and dozens of named objects
 // placed in the 600x520 panel. The right-hand panel is this same list with
 // mutations.js tricks applied, so a difference is always a real object changed.
-// Difficulty ramps: 6 differences in scene 1 up to 12 in scene 12 (108 total),
+// Difficulty ramps: 6 differences in scene 1 up to 14 in scene 16 (149 total),
 // with less time per difference as the campaign deepens.
 
 import { PALETTE } from './data-objects.js';
@@ -119,7 +119,35 @@ export const SCENES = [
     }),
   },
   {
-    id: 'bakery', name: 'The Bakery', sub: 'Night 5 · flour on every surface',
+    id: 'orchard', name: 'Apple Orchard', sub: 'Night 5 · windfall and beehives',
+    theme: 'orchard', diffs: 8, seconds: 115,
+    pal: { sky: ['#ffe8b8', '#cdeac0'], far: '#7fae62', ground: '#5d8f4c', ground2: '#48703a', ink: '#26381f' },
+    objects: build((add) => {
+      add('windmill', 92, 195, 94, 0, 5, { label: '4', hero: true });
+      add('tree', 258, 208, 122, 3, 0, { hero: true });
+      add('tree', 432, 192, 106, 3, 8, { hero: true });
+      add('tree', 545, 238, 84, 4, 1);
+      add('kite', 362, 92, 58, 8, 2, { label: 'SKY', flip: true });
+      add('kite', 168, 84, 50, 6, 2, { label: 'A' });
+      row(add, 'bird', 68, [262, 472], 42, 5, { count: 2 });
+      add('tent', 505, 332, 80, 1, 8, { label: 'CAMP' });
+      add('sign', 300, 332, 66, 3, 11, { label: 'ORCHARD' });
+      add('umbrella', 188, 322, 62, 2, 8);
+      add('hat', 412, 338, 56, 2, 0, { count: 3 });
+      row(add, 'beehive', 398, [72, 528], 58, 1, (i) => ({ count: 2 + i }));
+      add('campfire', 150, 402, 58, 0, 1, { count: 3 });
+      row(add, 'jar', 408, [248, 356], 46, 1, (i) => ({ count: 2, label: ['HONEY', 'JAM'][i] }));
+      row(add, 'plant', 368, [168, 438], 50, 3, { count: 3 });
+      row(add, 'crate', 466, [92, 212, 332, 452], 58, 10, (i) => ({ label: ['APPLE', 'PEAR', 'PLUM', 'FIG'][i], count: 2 }));
+      add('barrel', 548, 452, 48, 0, 2, { count: 3 });
+      add('cat', 300, 486, 48, 11, 3);
+      row(add, 'pumpkin', 486, [158, 452], 44, 1, { count: 2 });
+      add('key', 508, 118, 52, 2, 10);
+      add('lantern', 58, 318, 44, 1, 8);
+    }),
+  },
+  {
+    id: 'bakery', name: 'The Bakery', sub: 'Night 6 · flour on every surface',
     theme: 'bakery', diffs: 8, seconds: 112,
     pal: { sky: ['#f7e3c3', '#f0cf9f'], far: '#dfae74', ground: '#a9744f', ground2: '#8a5c3e', ink: '#402a1a' },
     objects: build((add) => {
@@ -140,7 +168,7 @@ export const SCENES = [
     }),
   },
   {
-    id: 'observatory', name: 'Observatory', sub: 'Night 6 · charts of a moved sky',
+    id: 'observatory', name: 'Observatory', sub: 'Night 7 · charts of a moved sky',
     theme: 'observatory', diffs: 9, seconds: 120,
     pal: { sky: ['#141b3d', '#2c3a6e'], far: '#232c52', ground: '#3a4470', ground2: '#2c3357', ink: '#0d1128' },
     objects: build((add) => {
@@ -165,7 +193,35 @@ export const SCENES = [
     }),
   },
   {
-    id: 'boatdeck', name: 'Fishing Boat Deck', sub: 'Night 7 · nets, gulls and salt',
+    id: 'toyshop', name: 'Toy Workshop', sub: 'Night 8 · someone wound the toys',
+    theme: 'toyshop', diffs: 9, seconds: 116,
+    pal: { sky: ['#fde8d7', '#f6cfb0'], far: '#dfa878', ground: '#8a5a44', ground2: '#704734', ink: '#3a2418' },
+    objects: build((add) => {
+      add('sign', 300, 80, 96, 8, 11, { label: 'TOYS', hero: true });
+      add('wheel', 300, 238, 112, 0, 2, { label: '5', hero: true });
+      add('guitar', 108, 232, 80, 1, 10, { flip: true, hero: true });
+      add('kite', 492, 228, 72, 7, 2, { label: 'ZOO' });
+      row(add, 'balloon', 148, [88, 512], 54, 8, { count: 3 });
+      add('flag', 58, 88, 44, 0, 11, { label: 'T' });
+      add('flag', 542, 88, 44, 4, 11, { label: 'Y' });
+      row(add, 'gear', 152, [168, 432], 56, 10, (i) => ({ label: ['7', '3'][i] }));
+      row(add, 'books', 152, [252, 348], 68, 6, { count: 4 });
+      add('hat', 202, 332, 56, 2, 8, { count: 3 });
+      add('teapot', 398, 336, 56, 5, 11);
+      add('key', 300, 362, 58, 2, 10);
+      row(add, 'jar', 372, [68, 532], 48, 4, (i) => ({ count: 2, label: ['BEADS', 'BUTTON'][i] }));
+      row(add, 'candle', 300, [182, 418], 40, 11, { count: 2 });
+      add('pumpkin', 205, 408, 52, 8, 3, { count: 2 });
+      add('plant', 398, 408, 52, 3, 0, { count: 2 });
+      row(add, 'bottle', 408, [258, 342], 36, 5, { count: 2, label: 'POP' });
+      row(add, 'crate', 466, [82, 202, 398, 518], 60, 10, (i) => ({ label: ['BLOCKS', 'DOLLS', 'TRAINS', 'KITES'][i], count: 2 }));
+      add('cat', 300, 480, 52, 11, 8);
+      add('jar', 150, 300, 44, 1, 8, { count: 2, label: 'GLUE' });
+      add('jar', 450, 300, 44, 7, 2, { count: 2, label: 'PAINT' });
+    }),
+  },
+  {
+    id: 'boatdeck', name: 'Fishing Boat Deck', sub: 'Night 9 · nets, gulls and salt',
     theme: 'boatdeck', diffs: 9, seconds: 114,
     pal: { sky: ['#a8d8ea', '#e3f2f7'], far: '#5e93ad', ground: '#8a6a4a', ground2: '#6f543a', ink: '#24333d' },
     objects: build((add) => {
@@ -188,7 +244,7 @@ export const SCENES = [
     }),
   },
   {
-    id: 'library', name: 'The Library', sub: 'Night 8 · someone reshelved in the dark',
+    id: 'library', name: 'The Library', sub: 'Night 10 · someone reshelved in the dark',
     theme: 'library', diffs: 9, seconds: 112,
     pal: { sky: ['#e9dcc3', '#dcc7a3'], far: '#b99b72', ground: '#7a5c42', ground2: '#614832', ink: '#33241a' },
     objects: build((add) => {
@@ -211,7 +267,7 @@ export const SCENES = [
     }),
   },
   {
-    id: 'greenhouse', name: 'Greenhouse', sub: 'Night 9 · the plants grew wrong',
+    id: 'greenhouse', name: 'Greenhouse', sub: 'Night 11 · the plants grew wrong',
     theme: 'greenhouse', diffs: 10, seconds: 118,
     pal: { sky: ['#cdeac0', '#eef7e0'], far: '#8fbf7f', ground: '#6a9a58', ground2: '#547c45', ink: '#24381f' },
     objects: build((add) => {
@@ -233,7 +289,34 @@ export const SCENES = [
     }),
   },
   {
-    id: 'clockshop', name: 'Clockmaker Shop', sub: 'Night 10 · every clock disagrees',
+    id: 'icerink', name: 'Winter Ice Rink', sub: 'Night 12 · skate marks in the frost',
+    theme: 'icerink', diffs: 10, seconds: 118,
+    pal: { sky: ['#cfe6f7', '#f7d9e8'], far: '#8fb0d4', ground: '#e2f1fa', ground2: '#bcd9ee', ink: '#22364a' },
+    objects: build((add) => {
+      row(add, 'flag', 84, [80, 180, 280, 380, 480], 46, 6, (i) => ({ label: 'SKATE'[i] }));
+      add('tree', 300, 212, 124, 4, 8, { hero: true });
+      add('tree', 72, 218, 96, 3, 2);
+      add('tree', 528, 218, 96, 3, 0);
+      row(add, 'lamp', 152, [182, 418], 48, 10);
+      row(add, 'bird', 126, [238, 362], 42, 9, { count: 2 });
+      add('snowman', 122, 338, 92, 8, 0, { count: 3, hero: true });
+      add('snowman', 478, 330, 78, 6, 8, { count: 2, hero: true });
+      add('key', 152, 252, 52, 2, 10);
+      add('lantern', 448, 252, 46, 1, 8);
+      row(add, 'hat', 356, [218, 382], 54, 0, { count: 2 });
+      add('sign', 300, 398, 66, 6, 11, { label: 'SKATE' });
+      row(add, 'jar', 404, [158, 442], 46, 1, (i) => ({ count: 2, label: ['COCOA', 'TEA'][i] }));
+      row(add, 'crate', 466, [82, 518], 60, 10, (i) => ({ label: ['SKATES', 'COCOA'][i], count: 2 }));
+      add('cat', 205, 476, 50, 11, 6);
+      add('teapot', 300, 470, 56, 8, 11);
+      row(add, 'candle', 478, [258, 352], 40, 11, { count: 2 });
+      add('plant', 452, 476, 50, 3, 8, { count: 2 });
+      add('umbrella', 205, 300, 58, 8, 2);
+      add('campfire', 398, 300, 54, 0, 1, { count: 2 });
+    }),
+  },
+  {
+    id: 'clockshop', name: 'Clockmaker Shop', sub: 'Night 13 · every clock disagrees',
     theme: 'clockshop', diffs: 11, seconds: 122,
     pal: { sky: ['#e6ddf2', '#cfc0e8'], far: '#a58fc4', ground: '#6e5a8e', ground2: '#584870', ink: '#2a2140' },
     objects: build((add) => {
@@ -254,7 +337,7 @@ export const SCENES = [
     }),
   },
   {
-    id: 'festival', name: 'Festival Street', sub: 'Night 11 · bunting and balloons',
+    id: 'festival', name: 'Festival Street', sub: 'Night 14 · bunting and balloons',
     theme: 'festival', diffs: 12, seconds: 126,
     pal: { sky: ['#ffe3b3', '#ffc4d6'], far: '#e88ca0', ground: '#7a6aa8', ground2: '#63558c', ink: '#33284d' },
     objects: build((add) => {
@@ -277,7 +360,7 @@ export const SCENES = [
     }),
   },
   {
-    id: 'tidepools', name: 'Tide Pools at Dusk', sub: 'Night 12 · the forger signs the shore',
+    id: 'tidepools', name: 'Tide Pools at Dusk', sub: 'Night 15 · the forger signs the shore',
     theme: 'tidepools', diffs: 12, seconds: 120,
     pal: { sky: ['#f7b267', '#c86b98'], far: '#8e5a7d', ground: '#4a7d8c', ground2: '#3a6575', ink: '#26303d' },
     objects: build((add) => {
@@ -297,6 +380,34 @@ export const SCENES = [
       add('key', 160, 150, 54, 2, 10);
       add('umbrella', 470, 150, 60, 8, 2);
       add('wheel', 70, 352, 50, 10, 2, { label: '6' });
+    }),
+  },
+  {
+    id: 'studio', name: "The Forger's Studio", sub: 'Night 16 · the forger signs the last canvas',
+    theme: 'studio', diffs: 14, seconds: 135,
+    pal: { sky: ['#efe6da', '#ddc9ae'], far: '#b39b7d', ground: '#6b4f3a', ground2: '#553d2c', ink: '#2e2118' },
+    objects: build((add) => {
+      add('sign', 300, 80, 100, 7, 11, { label: 'ATELIER', hero: true });
+      add('easel', 300, 258, 152, 6, 3, { label: 'No.16', hero: true });
+      add('easel', 104, 268, 106, 0, 4, { label: 'HARBOUR', hero: true });
+      add('easel', 496, 268, 106, 8, 5, { label: 'TIDE', flip: true, hero: true });
+      row(add, 'clock', 104, [88, 512], 62, 11, (i) => ({ label: ['12', '1'][i] }));
+      row(add, 'flag', 104, [228, 372], 44, 0, (i) => ({ label: ['F', 'S'][i] }));
+      add('lamp', 300, 152, 48, 2, 7);
+      row(add, 'books', 156, [182, 418], 70, 6, { count: 4 });
+      row(add, 'gear', 186, [88, 512], 54, 10, (i) => ({ label: ['9', '6'][i] }));
+      add('guitar', 188, 336, 72, 10, 1, { flip: true });
+      add('kite', 414, 336, 64, 7, 2, { label: 'STUDY' });
+      row(add, 'candle', 366, [58, 542], 42, 11, { count: 3 });
+      row(add, 'bottle', 368, [252, 348], 36, 5, { count: 2, label: 'TURP' });
+      add('key', 300, 410, 58, 2, 10);
+      row(add, 'hat', 412, [228, 372], 54, 2, { count: 2 });
+      add('teapot', 148, 412, 52, 4, 11);
+      add('plant', 452, 412, 52, 3, 0, { count: 2 });
+      row(add, 'jar', 446, [62, 150, 450, 538], 46, 0, (i) => ({ count: 2, label: ['RED', 'BLUE', 'GOLD', 'INK'][i] }));
+      row(add, 'crate', 484, [112, 300, 488], 56, 10, (i) => ({ label: ['CANVAS', 'FRAMES', 'BRUSHES'][i], count: 2 }));
+      add('cat', 206, 466, 46, 11, 7);
+      add('globe', 398, 464, 50, 5, 3);
     }),
   },
 ];

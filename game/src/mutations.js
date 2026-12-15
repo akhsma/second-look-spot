@@ -89,7 +89,7 @@ export function trickFits(trick, obj) {
 
 // Pick `scene.diffs` differences for a run: distinct objects, spaced apart,
 // trick subtlety matched to how deep into the campaign the scene sits.
-export function chooseDifferences(scene, sceneIndex, seed) {
+export function chooseDifferences(scene, sceneIndex, seed, count = scene.diffs) {
   const r = rng(seed * 7919 + sceneIndex * 104729 + 13);
   const maxSubtle = sceneIndex < 3 ? 2 : 3;
   const minSubtle = sceneIndex >= 8 ? 2 : 1;
@@ -101,7 +101,7 @@ export function chooseDifferences(scene, sceneIndex, seed) {
   const usedTricks = new Set();
   for (const minGap of [86, 64, 44, 0]) {
     for (const obj of shuffled) {
-      if (diffs.length >= scene.diffs) break;
+      if (diffs.length >= count) break;
       if (diffs.some((d) => d.objId === obj.id)) continue;
       if (diffs.some((d) => Math.hypot(d.x - obj.x, d.y - obj.y) < minGap)) continue;
       const trick = tricks.find((t) => !usedTricks.has(t.id) && trickFits(t, obj))
@@ -110,7 +110,7 @@ export function chooseDifferences(scene, sceneIndex, seed) {
       usedTricks.add(trick.id);
       diffs.push({ objId: obj.id, trickId: trick.id, x: obj.x, y: obj.y, r: Math.max(30, obj.s * 0.62) });
     }
-    if (diffs.length >= scene.diffs) break;
+    if (diffs.length >= count) break;
   }
   return diffs;
 }
@@ -129,4 +129,49 @@ export function applyDifferences(scene, diffs, seed) {
 
 export function originalObjects(scene) {
   return scene.objects.map((o) => normalizeObject({ ...o }));
+}
+
+// The 36 tricks grouped into 6 families for the forger's dossier: witness
+// clues name the families hiding in a scene, and the journal collects each
+// trick as the player catches it. Every trick is in exactly one family.
+export const TRICK_FAMILIES = [
+  { id: 'colour', name: 'Colour', icon: '◐', clue: 'something changed colour',
+    witness: 'The paint-seller swears a colour is wrong.',
+    tricks: ['recolour', 'accent', 'swap', 'darken', 'pale'] },
+  { id: 'vanish', name: 'Vanish & Twin', icon: '◌', clue: 'something vanished — or doubled',
+    witness: 'The night watch counted twice, got two answers.',
+    tricks: ['vanish', 'twin'] },
+  { id: 'move', name: 'Move & Size', icon: '↔', clue: 'something moved, grew or turned',
+    witness: 'The ferryman: it was not there at dusk.',
+    tricks: ['slide-left', 'slide-right', 'lift', 'sink', 'grow', 'shrink',
+      'mirror', 'tilt-cw', 'tilt-ccw', 'upside-down'] },
+  { id: 'words', name: 'Count & Words', icon: '№', clue: 'a count, word or number changed',
+    witness: "The clerk's copy reads differently now.",
+    tricks: ['count-up', 'count-down', 'relabel', 'renumber'] },
+  { id: 'pattern', name: 'Pattern & Badge', icon: '✦', clue: 'something gained a pattern or badge',
+    witness: 'A child insists it grew spots overnight.',
+    tricks: ['stripes', 'spots', 'checks', 'star-badge', 'heart-badge', 'ring-badge', 'cross-badge'] },
+  { id: 'light', name: 'Light & Line', icon: '☀', clue: 'a shadow, outline or glow changed',
+    witness: 'Shadows fall the wrong way, says the lamplighter.',
+    tricks: ['shadow-flip', 'shadow-gone', 'thick-line', 'dashed-frame',
+      'solid-frame', 'glow', 'variant', 'underline'] },
+];
+
+export function familyOf(trickId) {
+  return TRICK_FAMILIES.find((f) => f.tricks.includes(trickId)) ?? null;
+}
+
+// Up to 3 witness clue cards for a run: the trick families actually hiding
+// in this forgery, most common first. True by construction — derived from
+// the chosen differences, never invented.
+export function witnessClues(diffs) {
+  const counts = new Map();
+  for (const d of diffs) {
+    const fam = familyOf(d.trickId);
+    if (fam) counts.set(fam.id, (counts.get(fam.id) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([id, count]) => ({ ...TRICK_FAMILIES.find((f) => f.id === id), count }));
 }

@@ -1,10 +1,10 @@
-// SECOND LOOK — mouse and keyboard. Clicks land on buttons, map cards, or
-// either picture (a guess). Keyboard: H hint, M magnifier, P pause,
-// R restart, Esc map, arrows move a crosshair, Tab switches picture,
-// Enter/Space guesses at the crosshair.
+// SECOND LOOK — mouse and keyboard. Clicks land on buttons, the map's mode
+// bar and scene cards, or either picture (a guess). Keyboard: H hint,
+// M magnifier, J dossier, P pause, R restart, Esc map, arrows move a
+// crosshair, Tab switches picture, Enter/Space guesses at the crosshair.
 
 import { PANEL_L, PANEL_R, PANEL_W, PANEL_H, VIEW_W, VIEW_H } from './render.js';
-import { buttonsFor, mapCardRect } from './render-ui.js';
+import { buttonsFor, mapCardRect, modeButtonRects } from './render-ui.js';
 import { SCENES } from './data-scenes.js';
 
 export function panelAt(x, y) {
@@ -37,9 +37,14 @@ export function attachInput(canvas, view, actions) {
     const { x, y } = toView(event);
     view.mouse = { x, y };
     if (view.screen === 'map') {
+      for (const b of modeButtonRects()) {
+        if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h)
+          return actions.modeButton(b.id);
+      }
       for (let i = 0; i < SCENES.length; i++) {
         const r = mapCardRect(i);
-        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h && i < view.campaign.unlocked)
+        const open = view.mode === 'zen' || i < view.campaign.unlocked;
+        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h && open)
           return actions.startScene(i);
       }
       return;
@@ -57,9 +62,10 @@ export function attachInput(canvas, view, actions) {
     const key = event.key.toLowerCase();
     if (key === 'h') actions.button('hint');
     else if (key === 'm') actions.button('lens');
+    else if (key === 'j') actions.button(view.screen === 'journal' ? 'back' : 'journal');
     else if (key === 'p') actions.button('pause');
     else if (key === 'r' && view.run) actions.button('restart');
-    else if (key === 'escape') actions.button(view.screen === 'play' ? 'pause' : 'map');
+    else if (key === 'escape') actions.button(view.screen === 'play' ? 'pause' : view.screen === 'journal' ? 'back' : 'map');
     else if (key === 'tab') { event.preventDefault(); view.crosshair.panel = 1 - view.crosshair.panel; view.crosshair.on = true; }
     else if (key.startsWith('arrow')) {
       event.preventDefault();

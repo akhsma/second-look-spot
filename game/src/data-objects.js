@@ -58,6 +58,14 @@ export const KINDS = {
   globe:      { ratio: 1.1, tags: ['flip'] },
   candle:     { ratio: 1.2, tags: ['count'] },
   pumpkin:    { ratio: 0.85, tags: ['count'] },
+  kite:       { ratio: 1.25, tags: ['flip', 'label'] },
+  snowman:    { ratio: 1.3, tags: ['count'] },
+  easel:      { ratio: 1.25, tags: ['label', 'flip'] },
+  beehive:    { ratio: 1.05, tags: ['count'] },
+  guitar:     { ratio: 1.35, tags: ['flip'] },
+  windmill:   { ratio: 1.45, tags: ['flip', 'number'] },
+  tent:       { ratio: 0.85, tags: ['label'] },
+  campfire:   { ratio: 0.8, tags: ['count'] },
 };
 
 export const KIND_NAMES = Object.keys(KINDS);

@@ -1,4 +1,4 @@
-// SECOND LOOK — drawing the 40 object kinds. Every object is vector shapes on
+// SECOND LOOK — drawing the 48 object kinds. Every object is vector shapes on
 // canvas (no images, no fonts beyond the system stack), drawn from its data:
 // colours c/c2, label, count, flip, and whatever a forgery trick changed
 // (pattern, badge, frame, glow, shadow, variant, twin, underline, outline).
@@ -7,7 +7,8 @@ import { KINDS } from './data-objects.js';
 
 const INK = '#26303d';
 const GROUP = new Set(['fish', 'bird', 'jar', 'bottle', 'bread', 'mushroom', 'shell',
-  'starfish', 'hat', 'candle', 'plant', 'pot', 'pumpkin', 'balloon', 'chair', 'barrel', 'crate']);
+  'starfish', 'hat', 'candle', 'plant', 'pot', 'pumpkin', 'balloon', 'chair', 'barrel', 'crate',
+  'snowman', 'beehive', 'campfire']);
 
 // Per-object drawing helpers, bound to one canvas context + outline width.
 function pen(ctx, o) {
@@ -377,6 +378,94 @@ const DRAW = {
     p.e(0, h * 0.06, s * 0.38, h * 0.42, null);
     p.r(-s * 0.06, -h * 0.52, s * 0.12, h * 0.2, o.c2, 3);
     if (o.variant) { p.c(-s * 0.16, 0, s * 0.06, INK); p.c(s * 0.16, 0, s * 0.06, INK); }
+  },
+  kite(p, o, s, h) {
+    p.poly([[0, -h / 2], [s * 0.42, -h * 0.08], [0, h * 0.34], [-s * 0.42, -h * 0.08]], o.c);
+    p.poly([[0, -h / 2], [s * 0.42, -h * 0.08], [0, -h * 0.08]], o.c2);
+    p.poly([[0, h * 0.34], [-s * 0.42, -h * 0.08], [0, -h * 0.08]], '#fff8ec');
+    p.line(0, -h / 2, 0, h * 0.34, INK, 2.5);
+    p.line(0, h * 0.34, s * 0.18, h / 2, INK, 2.5);
+    for (let i = 0; i < 3; i++) p.poly([[s * (0.05 + i * 0.05), h * (0.38 + i * 0.05)], [s * (0.2 + i * 0.05), h * (0.4 + i * 0.05)], [s * (0.1 + i * 0.05), h * (0.46 + i * 0.05)]], i % 2 ? o.c2 : o.c);
+    p.text(o.label, 0, -h * 0.12, Math.min(15, s * 0.3));
+    if (o.variant) p.c(0, h * 0.08, s * 0.07, o.c2);
+  },
+  snowman(p, o, s, h) {
+    p.c(0, h * 0.28, s * 0.38, '#fff8ec');
+    p.c(0, -h * 0.08, s * 0.29, '#fff8ec');
+    p.c(0, -h * 0.38, s * 0.21, '#fff8ec');
+    p.poly([[s * 0.08, -h * 0.38], [s * 0.44, -h * 0.32], [s * 0.08, -h * 0.3]], '#f2a03d');
+    p.c(-s * 0.07, -h * 0.44, 3.2, INK); p.c(s * 0.05, -h * 0.44, 3.2, INK);
+    p.r(-s * 0.2, -h * 0.58, s * 0.4, h * 0.07, o.c, 3);
+    p.r(-s * 0.13, -h * 0.76, s * 0.26, h * 0.19, o.c, 4);
+    p.line(-s * 0.24, -h * 0.12, -s * 0.52, -h * 0.34, '#7a4a2b', 5);
+    p.line(s * 0.24, -h * 0.12, s * 0.52, -h * 0.3, '#7a4a2b', 5);
+    p.r(-s * 0.2, -h * 0.22, s * 0.4, h * 0.09, o.c2, 4);
+    for (let i = 0; i < Math.max(1, o.count); i++) p.c(0, h * (0.02 + i * 0.16), s * 0.045, INK);
+    if (o.variant) p.c(s * 0.14, h * 0.3, s * 0.06, o.c2);
+  },
+  easel(p, o, s, h) {
+    p.line(-s * 0.34, h / 2, -s * 0.1, -h / 2, '#7a4a2b', 7);
+    p.line(s * 0.34, h / 2, s * 0.1, -h / 2, '#7a4a2b', 7);
+    p.line(0, -h / 2, 0, h * 0.42, '#7a4a2b', 5);
+    p.r(-s * 0.42, -h * 0.42, s * 0.84, h * 0.68, '#fff8ec', 4);
+    p.c(-s * 0.2, -h * 0.24, s * 0.11, o.c);
+    p.poly([[-s * 0.42, h * 0.26], [-s * 0.08, -h * 0.02], [s * 0.16, h * 0.26]], o.c2);
+    p.poly([[s * 0.02, h * 0.26], [s * 0.26, h * 0.02], [s * 0.42, h * 0.26]], o.c);
+    p.r(-s * 0.46, h * 0.26, s * 0.92, h * 0.07, '#7a4a2b', 3);
+    p.text(o.label, 0, h * 0.4, Math.min(14, s * 0.2), INK);
+    if (o.variant) p.c(s * 0.28, -h * 0.3, s * 0.06, o.c2);
+  },
+  beehive(p, o, s, h) {
+    for (let i = 0; i < 4; i++) {
+      const w = s * (0.44 - Math.abs(i - 1.6) * 0.09);
+      p.e(0, h * (-0.32 + i * 0.21), w, h * 0.14, i % 2 ? o.c2 : o.c);
+    }
+    p.c(0, h * 0.22, s * 0.09, INK);
+    for (let i = 0; i < Math.max(1, o.count); i++)
+      p.e(s * (0.34 + (i % 2) * 0.14), -h * (0.3 - i * 0.18), s * 0.07, s * 0.05, '#f6d743');
+    if (o.variant) p.c(-s * 0.2, -h * 0.1, s * 0.06, '#fff8ec');
+  },
+  guitar(p, o, s, h) {
+    p.line(s * 0.12, -h * 0.12, s * 0.42, -h / 2, '#7a4a2b', 9);
+    p.r(s * 0.34, -h * 0.56, s * 0.18, h * 0.14, o.c2, 4);
+    p.c(-s * 0.08, h * 0.28, s * 0.34, o.c);
+    p.c(s * 0.06, h * 0.02, s * 0.26, o.c);
+    p.c(0, h * 0.14, s * 0.13, INK);
+    p.line(-s * 0.2, h * 0.42, s * 0.3, -h * 0.42, '#fff8ec', 2);
+    p.line(-s * 0.14, h * 0.46, s * 0.36, -h * 0.38, '#fff8ec', 2);
+    if (o.variant) p.c(-s * 0.2, h * 0.34, s * 0.06, o.c2);
+  },
+  windmill(p, o, s, h) {
+    p.poly([[-s * 0.3, h / 2], [-s * 0.16, -h * 0.18], [s * 0.16, -h * 0.18], [s * 0.3, h / 2]], '#fff8ec');
+    p.poly([[-s * 0.24, -h * 0.18], [0, -h * 0.34], [s * 0.24, -h * 0.18]], o.c2);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + 0.5;
+      p.poly([[0, -h * 0.26], [Math.cos(a) * s * 0.52, -h * 0.26 + Math.sin(a) * s * 0.52],
+        [Math.cos(a + 0.32) * s * 0.4, -h * 0.26 + Math.sin(a + 0.32) * s * 0.4]], o.c);
+    }
+    p.c(0, -h * 0.26, s * 0.08, o.c2);
+    p.r(-s * 0.09, h * 0.24, s * 0.18, h * 0.26, INK, 6);
+    p.r(-s * 0.24, h * 0.02, s * 0.15, h * 0.13, o.variant ? o.c2 : '#ffe9a3', 2);
+    p.text(o.label, s * 0.16, h * 0.1, Math.min(15, s * 0.24), INK);
+  },
+  tent(p, o, s, h) {
+    p.poly([[-s / 2, h / 2], [0, -h / 2], [s / 2, h / 2]], o.c);
+    p.poly([[0, -h / 2], [s / 2, h / 2], [s * 0.14, h / 2]], o.c2);
+    p.poly([[-s * 0.16, h / 2], [0, -h * 0.08], [s * 0.16, h / 2]], INK);
+    p.line(0, -h / 2, 0, -h * 0.66, INK, 4);
+    p.poly([[0, -h * 0.66], [s * 0.3, -h * 0.58], [0, -h * 0.5]], o.c2);
+    p.text(o.label, -s * 0.26, h * 0.28, Math.min(14, s * 0.2));
+    if (o.variant) p.c(s * 0.3, h * 0.18, s * 0.06, '#fff8ec');
+  },
+  campfire(p, o, s, h) {
+    for (let i = 0; i < Math.max(2, o.count + 1); i++) {
+      const a = (i / Math.max(2, o.count + 1)) * Math.PI;
+      p.line(Math.cos(a) * s * 0.42, h * 0.42, -Math.cos(a) * s * 0.1, h * 0.18, '#7a4a2b', 8);
+    }
+    p.poly([[-s * 0.3, h * 0.3], [0, -h / 2], [s * 0.3, h * 0.3], [s * 0.12, h * 0.12], [0, h * 0.3], [-s * 0.12, h * 0.08]], o.c);
+    p.poly([[-s * 0.16, h * 0.3], [0, -h * 0.18], [s * 0.16, h * 0.3]], '#f6d743');
+    p.c(-s * 0.36, -h * 0.28, s * 0.05, o.c2); p.c(s * 0.3, -h * 0.4, s * 0.04, o.c2);
+    if (o.variant) p.c(0, -h * 0.34, s * 0.06, '#fff8ec');
   },
 };
 

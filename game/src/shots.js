@@ -1,9 +1,11 @@
-// SECOND LOOK — deterministic screenshot states (?shot=cover|scene2|map|finale
-// &seed=7). Each sets up a real mid-game moment: some differences already
-// found (rings on both panels), several still hiding, timer part-spent.
-// Normal play never passes ?shot=, so this never affects a real run.
+// SECOND LOOK — deterministic screenshot states (?shot=cover|studio|map|
+// journal &seed=7). Each sets up a real mid-game moment: some differences
+// already found (rings on both panels), several still hiding, timer
+// part-spent, witness clues in the HUD. Normal play never passes ?shot=,
+// so this never affects a real run.
 
-import { createRun, createCampaign, guess } from './engine.js';
+import { createRun, createCampaign, guess, recordTrick } from './engine.js';
+import { TRICKS } from './mutations.js';
 
 export function applyShot(view, actions, params) {
   const shot = params.get('shot');
@@ -18,6 +20,7 @@ export function applyShot(view, actions, params) {
     for (let i = 0; i < foundCount; i++) {
       const d = view.run.diffs[i];
       guess(view.run, d.x, d.y);
+      recordTrick(view.campaign, d.trickId);
       d.foundAt = now - 2; // settled rings, no pulse mid-shot
     }
     view.run.timeLeft = Math.round(view.run.timeTotal * timeFrac);
@@ -26,27 +29,33 @@ export function applyShot(view, actions, params) {
   };
 
   if (shot === 'cover') {
-    setup(0, 3, 0.68, 375); // Harbour Dawn, 3 found, 3 still hiding
-    view.message = 'Found: it recoloured. 3 left.';
+    setup(13, 5, 0.62, 750); // Festival Street, dense and mid-hunt
+    view.message = 'Found: it gained stripes. 7 left.';
     view.messageUntil = Infinity;
-  } else if (shot === 'scene2') {
-    setup(5, 4, 0.55, 550); // Observatory, mid-campaign difficulty
+  } else if (shot === 'studio') {
+    setup(15, 6, 0.58, 975); // The Forger's Studio, the 14-difference finale
     view.lens = true;
     view.mouse = { x: 1090, y: 500 };
     view.mousePanel = { panel: { x: 656, y: 104 }, px: 434, py: 396, objects: view.run.forged };
-    view.message = 'Magnifier on (M).';
+    view.message = 'Magnifier on (M). The forger signed this one.';
     view.messageUntil = Infinity;
   } else if (shot === 'map') {
     view.campaign = createCampaign();
-    view.campaign.unlocked = 7;
-    view.campaign.stars = [3, 3, 2, 3, 2, 1, 0, 0, 0, 0, 0, 0];
-    view.campaign.best = [820, 760, 690, 880, 720, 640, 0, 0, 0, 0, 0, 0];
-    view.campaign.totalScore = 4510;
+    view.campaign.unlocked = 11;
+    view.campaign.stars = [3, 3, 2, 3, 2, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0];
+    view.campaign.best = [820, 760, 690, 880, 720, 810, 640, 700, 0, 0, 0, 0, 0, 0, 0, 0];
+    view.campaign.totalScore = 6020;
+    view.campaign.blitzBest = 1450;
+    TRICKS.slice(0, 23).forEach((t, i) => { view.campaign.journal[t.id] = 1 + (i % 4); });
+    view.mode = 'campaign';
     view.screen = 'map';
-  } else if (shot === 'finale') {
-    setup(11, 8, 0.34, 1075); // Tide Pools at Dusk, 8 found, 4 to go
-    view.message = 'Found: it vanished. 4 left.';
-    view.messageUntil = Infinity;
+  } else if (shot === 'journal') {
+    view.campaign = createCampaign();
+    TRICKS.slice(0, 23).forEach((t, i) => { view.campaign.journal[t.id] = 1 + (i % 4); });
+    view.campaign.blitzBest = 1450;
+    setup(15, 4, 0.7, 550); // witness cards for the studio forgery
+    view.journalFrom = 'play';
+    view.screen = 'journal';
   }
   void actions;
 }
